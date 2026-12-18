@@ -1,42 +1,13 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from app import db
 from app.models import Group, Teacher, Classroom, TimeSlot, Subject, TeacherPreference, ScheduleEntry, DAYS_OF_WEEK
+from scheduler import calculate_preference_satisfaction, generate_full_schedule
 
 bp = Blueprint('main', __name__)
 
 @bp.app_context_processor
 def inject_constants():
     return dict(DAYS_OF_WEEK=DAYS_OF_WEEK)
-
-def get_preference_satisfaction_stats():
-    entries = ScheduleEntry.query.all()
-    if not entries:
-        return {'total': 0, 'preferred': 0, 'unavailable': 0, 'satisfaction_rate': 100}
-
-    total_classes = len(entries)
-    preferred_matches = 0
-    unavailable_matches = 0
-
-    for entry in entries:
-        pref = TeacherPreference.query.filter_by(
-            teacher_id=entry.teacher_id,
-            day_of_week=entry.day_of_week,
-            slot_number=entry.slot_number
-        ).first()
-        
-        if pref:
-            if pref.status == 'preferred':
-                preferred_matches += 1
-            elif pref.status == 'unavailable':
-                unavailable_matches += 1
-
-    satisfied_rate = round(((total_classes - unavailable_matches) / max(total_classes, 1)) * 100, 1)
-    return {
-        'total': total_classes,
-        'preferred': preferred_matches,
-        'unavailable': unavailable_matches,
-        'satisfaction_rate': satisfied_rate
-    }
 
 @bp.route('/')
 def index():
@@ -80,17 +51,16 @@ def index():
                            selected_id=selected_id,
                            selected_group=selected_group,
                            total_entries=total_entries,
-                           pref_stats=get_preference_satisfaction_stats())
+                           pref_stats=calculate_preference_satisfaction())
 
 @bp.route('/generate', methods=['POST'])
 def generate_schedule():
-    from scheduler import generate_full_schedule
     success, message, stats = generate_full_schedule()
     if success:
-        rate = stats.get('satisfaction_rate', 100)
-        flash(f"✨ {message}! Задоволено {rate}% побажань викладачів.", "success")
+        rate = stats.get('satisfaction_rate', 0)
+        flash(f"{message} Задоволено {rate}% побажань викладачів.", "success")
     else:
-        flash(f"⚠️ {message}", "danger")
+        flash(message, "danger")
     return redirect(url_for('main.index'))
 
 @bp.route('/clear-all', methods=['POST', 'GET'])
