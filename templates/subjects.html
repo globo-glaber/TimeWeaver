@@ -10,6 +10,7 @@
 
     <!-- FORM FOR ADDING A NEW SUBJECT -->
     <form action="{{ url_for('main.subjects') }}" method="POST" style="margin-bottom: 2rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-grid">
             <div class="form-group">
                 <label>Назва дисципліни</label>
@@ -92,6 +93,7 @@
                             <td>{{ subj.room_type_required }}</td>
                             <td style="text-align: right;">
                                 <form action="{{ url_for('main.delete_subject', id=subj.id) }}" method="POST" style="margin: 0; display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Видалити дисципліну?');">
                                         🗑️ Видалити
                                     </button>

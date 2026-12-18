@@ -10,6 +10,7 @@
 
     <!-- FORM FOR ADDING A NEW GROUP -->
     <form action="{{ url_for('main.groups') }}" method="POST" class="form-grid" style="align-items: end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
             <label>Назва групи</label>
             <input type="text" name="name" class="form-control" placeholder="напр. ІПЗ-21-1" required>
@@ -41,6 +42,7 @@
                             <td>{{ group.student_count }} чол.</td>
                             <td style="text-align: right;">
                                 <form action="{{ url_for('main.delete_group', id=group.id) }}" method="POST" style="margin: 0; display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Видалити групу {{ group.name }}? Всі її предмети та розклад також будуть видалені.');">
                                         🗑️ Видалити
                                     </button>

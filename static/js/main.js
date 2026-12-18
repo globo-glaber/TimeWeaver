@@ -65,9 +65,14 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePrefBtnUI(btn, newStatus);
 
             try {
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
                 const response = await fetch('/api/preferences/update', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
                     body: JSON.stringify({
                         teacher_id: parseInt(teacherId),
                         day: day,
@@ -77,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 const resData = await response.json();
-                if (!resData.success) {
+                if (!response.ok || !resData.success) {
                     updatePrefBtnUI(btn, currentStatus);
                     alert('Помилка збереження побажання');
                 }

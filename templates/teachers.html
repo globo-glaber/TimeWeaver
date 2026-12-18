@@ -10,6 +10,7 @@
 
     <!-- FORM FOR ADDING A NEW TEACHER -->
     <form action="{{ url_for('main.teachers') }}" method="POST" class="form-grid" style="align-items: end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
             <label>ПІБ Викладача</label>
             <input type="text" name="name" class="form-control" placeholder="Іванов І.І." required>
@@ -52,6 +53,7 @@
                                     ⚙️ Побажання часу
                                 </a>
                                 <form action="{{ url_for('main.delete_teacher', id=teacher.id) }}" method="POST" style="margin: 0;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Видалити викладача {{ teacher.name }}?');">
                                         🗑️ Видалити
                                     </button>
