@@ -10,6 +10,7 @@
 
     <!-- FORM FOR ADDING A NEW CLASSROOM -->
     <form action="{{ url_for('main.classrooms') }}" method="POST" class="form-grid" style="align-items: end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group">
             <label>Номер / Назва аудиторії</label>
             <input type="text" name="name" class="form-control" placeholder="напр. 301а" required>
@@ -52,6 +53,7 @@
                             <td><span class="badge badge-room">{{ room.room_type }}</span></td>
                             <td style="text-align: right;">
                                 <form action="{{ url_for('main.delete_classroom', id=room.id) }}" method="POST" style="margin: 0; display: inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Видалити аудиторію {{ room.name }}?');">
                                         🗑️ Видалити
                                     </button>

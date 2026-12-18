@@ -63,7 +63,7 @@ def generate_schedule():
         flash(message, "danger")
     return redirect(url_for('main.index'))
 
-@bp.route('/clear-all', methods=['POST', 'GET'])
+@bp.route('/clear-all', methods=['POST'])
 def clear_all():
     from app.models import DEFAULT_SLOTS
     ScheduleEntry.query.delete()
@@ -78,14 +78,14 @@ def clear_all():
         db.session.add(TimeSlot(**s))
     db.session.commit()
 
-    flash("🧹 Усі дані успішно видалені!", "success")
+    flash("Усі дані успішно видалені.", "success")
     return redirect(url_for('main.index'))
 
-@bp.route('/seed-data', methods=['POST', 'GET'])
+@bp.route('/seed-data', methods=['POST'])
 def seed_database():
     from seed import seed_data
     seed_data()
-    flash("🌱 Демонстраційні дані завантажено!", "success")
+    flash("Демонстраційні дані завантажено.", "success")
     return redirect(url_for('main.index'))
 
 @bp.route('/groups', methods=['GET', 'POST'])
